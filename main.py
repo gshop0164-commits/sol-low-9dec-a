@@ -29,6 +29,9 @@ def predict_low(snapshot: dict) -> float:
     """Lowest SOL price expected in the next 24 hours, in USD."""
     span = snapshot["spot_usd"] - snapshot["low_24h_usd"]
     level = snapshot["low_24h_usd"] + RETRACE_FRACTION * span
+    # A lowest print must sit below spot and above the prior 24h low:
+    # clamp so a stale snapshot can never emit an impossible level.
+    level = min(max(level, snapshot["low_24h_usd"] + 0.01), snapshot["spot_usd"] - 0.01)
     return round(level, 2)
 
 
